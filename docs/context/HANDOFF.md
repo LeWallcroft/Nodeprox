@@ -1,9 +1,12 @@
 # NodeProx — recuperación R0
 
-Resultado de la revisión documental: **R0.3_PARTIAL_READY**, pendiente de
-Quality Gates remoto sobre la revisión candidata. Consultar el
+QA-04 quedó validado sobre `8e6889afb3300ec1f596da977afeaff531c42335`
+por [Quality Gates 51286708148](https://github.com/LeWallcroft/Nodeprox/actions/runs/51286708148),
+7/7 `success`. Esta actualización documental es posterior a ese SHA; el
+resultado de CI para el HEAD final debe verificarse por separado en el
+[PR draft #84](https://github.com/LeWallcroft/Nodeprox/pull/84). Consultar el
 [registro R0](https://app.notion.com/p/43fe75fe74268147bf5df2b70a5bf8e9)
-para el cierre operativo posterior. R0 no está completo. No autoriza R1,
+para el estado operativo vigente. R0 no está completo. No autoriza R1,
 merge, publicación ni producción.
 
 - R0.2 y R0.2-B aprobados dentro de sus respectivos alcances.
@@ -76,10 +79,14 @@ ajustada del laboratorio. No atribuirles evidencia de esta revisión.
   métodos de renombrado reversible de `.nodeprox-storage`. `.env` se restauró
   inmediatamente; su hash y ACL coinciden. El storage no se movió. No se
   iniciaron contenedores ni se aplicaron migraciones en este intento.
-- Validación integral de la revisión candidata: pendiente en el PR draft y
-  los siete jobs existentes. No atribuirle resultados de CI hasta verificar
-  el SHA exacto. El laboratorio privado de R0.3 se conserva fuera del
-  checkout para la trazabilidad; no publicar su contenido.
+- CI del primer candidato `8e6889a`: workflow `51286708148`, siete jobs
+  `success` (`static`, `unit`, `integration`, `build`, `e2e`,
+  `production-images`, `quality-gates`). El E2E completo pasó en el runner
+  aislado de GitHub; no se atribuye esa ejecución al entorno local.
+- Este cambio de HANDOFF se produce **después** de ese CI. La revisión final
+  requiere su propio resultado de Quality Gates; no heredar automáticamente
+  el 7/7 del SHA anterior. El laboratorio privado de R0.3 se conserva fuera
+  del checkout para la trazabilidad; no publicar su contenido.
 
 ## Aislamiento y cierre verificados en la ejecución anterior de R0.3
 
@@ -116,9 +123,8 @@ y `r03-reconciliation.md`. No publicar manifiestos privados ni logs sin revisió
 
 ## Pendientes y siguiente trabajo
 
-- Completar Quality Gates remoto sobre el SHA de los dos commits y revisar
-  la evidencia de `e2e` y `production-images`. Si algún job falla, investigar
-  únicamente dentro del alcance autorizado.
+- Verificar Quality Gates sobre el HEAD que incluye este checkpoint posterior
+  a CI; documentar su SHA y siete conclusiones en el registro R0.
 - QA-05/QA-06/OPS-05/DOC-04 son propuestas de harness reutilizable, exposición
   de puertos, CI de imágenes y procedimiento reproducible; no se implementan
   como cambios de sistema en esta revisión.
