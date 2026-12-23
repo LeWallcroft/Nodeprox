@@ -1,7 +1,10 @@
 import "dotenv/config";
 import { randomBytes } from "node:crypto";
 import { existsSync, rmSync } from "node:fs";
-import { loadDatabaseConfig } from "@nodeprox/config";
+import {
+  DEFAULT_PUBLIC_MEDIA_ORIGIN,
+  loadDatabaseConfig,
+} from "@nodeprox/config";
 import {
   type APIRequestContext,
   expect,
@@ -43,6 +46,51 @@ const gif = Buffer.from([
   0x47, 0x49, 0x46, 0x38, 0x39, 0x61, 0x01, 0x00, 0x01, 0x00,
 ]);
 const e2eApiOrigin = "http://127.0.0.1:3101";
+const expectedPublicMediaOrigin =
+  process.env.PUBLIC_MEDIA_ORIGIN ?? DEFAULT_PUBLIC_MEDIA_ORIGIN;
+
+function expectPublicMediaUrl(
+  actual: string,
+  origin: string,
+  slug: string,
+  chapterNumber: number,
+  filename: string,
+): void {
+  expect(actual).toBe(
+    `${origin.replace(/\/$/, "")}/${slug}/${chapterNumber}/${filename}`,
+  );
+}
+
+test("public media URL expectation follows the configured origin and exact path", () => {
+  const slug = "raven";
+  const filename = "01.jpg";
+  for (const origin of [
+    DEFAULT_PUBLIC_MEDIA_ORIGIN,
+    "http://127.0.0.1:3102",
+    "https://preview.example.test",
+  ]) {
+    expectPublicMediaUrl(
+      `${origin}/${slug}/1/${filename}`,
+      origin,
+      slug,
+      1,
+      filename,
+    );
+    const wrongProtocol = new URL(origin);
+    wrongProtocol.protocol = origin.startsWith("https:") ? "http:" : "https:";
+    for (const unexpected of [
+      `https://unexpected.example.test/${slug}/1/${filename}`,
+      `${wrongProtocol.origin}/${slug}/1/${filename}`,
+      `${origin}/${slug}/2/${filename}`,
+      `${origin}/wrong-slug/1/${filename}`,
+      `${origin}/${slug}/1/02.jpg`,
+    ]) {
+      expect(() =>
+        expectPublicMediaUrl(unexpected, origin, slug, 1, filename),
+      ).toThrow();
+    }
+  }
+});
 
 function crc32(data: Buffer): number {
   let crc = 0xffffffff;
@@ -657,13 +705,18 @@ test.describe("M4-B real upload processing", () => {
           (image: { filename: string }) => image.filename,
         ),
       ).toEqual(["01.jpg", "02.png", "03.webp", "04.gif"]);
-      expect(
-        publicPayload.images.every(
-          (image: { url: string; filename: string }) =>
-            image.url ===
-            `https://media.nodeprox.org/${slug}/1/${image.filename}`,
-        ),
-      ).toBe(true);
+      for (const image of publicPayload.images as Array<{
+        url: string;
+        filename: string;
+      }>) {
+        expectPublicMediaUrl(
+          image.url,
+          expectedPublicMediaOrigin,
+          slug,
+          1,
+          image.filename,
+        );
+      }
       expect(
         publicPayload.images.every(
           (image: { storageKey?: string }) => !image.storageKey,

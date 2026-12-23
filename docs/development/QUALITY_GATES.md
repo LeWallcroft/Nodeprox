@@ -27,7 +27,7 @@ any supported changed file that violates formatting still fails the PR.
 The [Quality Gates workflow](../../.github/workflows/quality-gates.yml) runs on
 pull requests targeting `main` and pushes to `main`. It uses Node 24 and
 pnpm 11.19.0. The stable aggregate check is `quality-gates`; it succeeds only
-when `static`, `unit`, `integration`, `build`, and `e2e` succeed.
+when `static`, `unit`, `integration`, `build`, `e2e`, and `production-images` succeed.
 
 Integration tests use Testcontainers to start isolated PostgreSQL and Redis.
 Their global setup applies the checked-in Drizzle migrations. The CI runner
