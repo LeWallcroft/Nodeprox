@@ -7,6 +7,8 @@ The executable source of truth is [chapter-state.ts](../../packages/types/src/ch
 | `draft` | `start-upload` | `uploading` |
 | `failed` | `start-upload` | `uploading` |
 | `uploading` | `complete-upload` | `uploaded` |
+| `uploading` | `reject-upload` | `draft` |
+| `uploading` | `fail-upload` | `draft` |
 | `uploading` | `abort-upload` | `draft` |
 | `uploaded` | `start-processing` | `processing` |
 | `failed` | `retry-processing` | `processing` |
